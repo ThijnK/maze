@@ -130,8 +130,11 @@ public class JUnitTestGenerator {
      * @param method The {@link JavaSootMethod} to generate a test case for
      * @param argMap {@link ArgMap} containing the arguments to pass to the
      *               method invocation
+     *               
+     * @CUTFieldsSetByConstructors a list of fields that were set by CUT constructor that was used to
+     *               generate this test.              
      */
-    public void addMethodTestCase(JavaSootMethod method, JavaSootMethod ctor, ArgMap argMap) {
+    public void addMethodTestCase(JavaSootMethod method, JavaSootMethod ctor, ArgMap argMap, List<String> CUTFieldsSetByConstructors) {
     	if (classBuilder == null) {
             throw new IllegalStateException("Test class not initialized. Call initializeForClass() first.");
         }
@@ -162,7 +165,14 @@ public class JUnitTestGenerator {
             } else {
                 Method _method = analyzer.getJavaMethod(method.getSignature(), clazz);
                 args = ObjectInstantiation.generateArgs(_method.getParameters(), MethodType.METHOD, argMap);
-                result = executor.execute(_ctor, _method, ctorArgs, args);
+                // WP: we can't use this variant of execute here, because it can't 
+                // override fields of CUT instance
+                //result = executor.execute(_ctor, _method, ctorArgs, args);
+                // we'll use this instead. The args will be recomputed gain, but the results
+                // should be deterministic -->
+                result = executor.execute(_ctor, _method, argMap) ;
+                System.out.println(">>> JunitTestGen: " + _method.getName() + ", argmap: " + argMap + ", retval: " + result.retval())  ;
+                
                 
             }
         } catch (Exception e) {
@@ -302,6 +312,13 @@ public class JUnitTestGenerator {
                     methodBuilder.addStatement("new $T($L)", clazz, String.join(", ", ctorParams));
                 } else {
                     methodBuilder.addStatement("$T cut = new $T($L)", clazz, clazz, String.join(", ", ctorParams));
+                    if (EngineConfiguration.getInstance().allowCUTfieldschangeByReflection) {
+                    	// if config says we can update CUT-fields directly (in particular,
+                    	// those that were not set by the used constructor), we will do so 
+                    	// here:
+                    	ObjectInstance o = (ObjectInstance) argMap.get("obj0") ;
+                    	addFieldDefinitions(methodBuilder, argMap, builtObjects, "cut", o);
+                    }
                     methodBuilder.addCode("\n"); // White space between ctor and method call
                     List<String> params = addParamDefinitions(methodBuilder, method.getParameterTypes(), argMap,
                             MethodType.METHOD);
@@ -829,7 +846,8 @@ public class JUnitTestGenerator {
      * ObjectFields argument with the given values.
      */
     private void addFieldDefinitions(MethodSpec.Builder methodBuilder, ArgMap argMap, Set<String> builtObjects,
-            String var, ObjectInstance inst) {
+            String var, 
+            ObjectInstance inst) {
         if (inst == null) {
             return;
         }
@@ -855,15 +873,22 @@ public class JUnitTestGenerator {
         
         // other cases
         for (Map.Entry<String, ObjectField> entry : inst.getFields().entrySet()) {
-            
+        	
         	addSetFieldMethod();
 
             ObjectField field = entry.getValue();
+            System.out.println("===== addFieldDefs; field " + var + "." + entry.getKey() + ":" + field.getValue()) ;
             // WP: adding a case the the field-value is just null:
             if (field.getValue() == null) { 
             	methodBuilder.addStatement("setField($L, \"$L\", $L)", var, entry.getKey(), null);
             }
             else if (field.getValue() instanceof ObjectRef ref) {
+            	// XXX need a special case when ref does not point to any object... so we can
+            	// set it to just null???
+            	if (! argMap.containsKey(ref.getVar())) {
+            		methodBuilder.addStatement("setField($L, \"$L\", $L)", var, entry.getKey(), null);
+            	}
+            	else {
                 // If the reference is to another object, build that object first
                 // Note: Arrays etc. will always be references, i.e., not directly defined
                 // inside the ObjectInstance
@@ -871,6 +896,7 @@ public class JUnitTestGenerator {
                     buildFromReference(methodBuilder, argMap, builtObjects, ref, field.getType());
                 }
                 methodBuilder.addStatement("setField($L, \"$L\", $L)", var, entry.getKey(), ref.getVar());
+            	}
             } else {
             	methodBuilder.addStatement("setField($L, \"$L\", $L)", var, entry.getKey(),
                         JavaLiteralFormatter.valueToString(entry.getValue().getValue()));

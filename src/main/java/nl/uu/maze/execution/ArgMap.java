@@ -183,12 +183,12 @@ public class ArgMap {
      */
     private Object toJava(String key, Object value, Class<?> type) {
     	
-    	//if (value == null) {    		
-    	//   	System.out.println(">>> toJava " + key + ", v=" + value + ", ty=" + type.getSimpleName()) ;   		
-    	//}
-    	//else {
-    	//   	System.out.println(">>> toJava " + key + ", v=" + value + ":" + value.getClass().getSimpleName() + ", ty=" + type.getSimpleName()) ;   		
-    	//}
+    	if (value == null) {    		
+    	   	System.out.println(">>> toJava " + key + ", v=" + value + ", ty=" + type.getSimpleName()) ;   		
+    	}
+    	else {
+    	   	System.out.println(">>> toJava " + key + ", v=" + value + ":" + value.getClass().getSimpleName() + ", ty=" + type.getSimpleName()) ;   		
+    	}
         // If already defined from resolving a reference, return that
         if (converted.containsKey(key) && !key.equals("temp")) {
             return converted.get(key);
@@ -451,7 +451,9 @@ public class ArgMap {
         	String s = "" + type + "-> " ;
         	for (var x : fields.entrySet()) {
         		var v = x.getValue().getValue() ;
-        		s += x.getKey() + ":" + v + "/" + v.getClass().getSimpleName() ;
+        		s += x.getKey() + ":" + v ;
+        		if (v != null) 
+        			s += "/" + v.getClass().getSimpleName() ;
         		s += ", " ;
         	}
         	return s ;

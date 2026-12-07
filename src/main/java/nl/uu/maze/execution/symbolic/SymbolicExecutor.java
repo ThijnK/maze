@@ -452,7 +452,19 @@ public class SymbolicExecutor {
             	// do not appear as explicit instructions in the bytecode, so we need to add the corresponding
             	// logic:
             	if (stmt == state.getCFG().getStartingStmt() && state.getMethod().getName().equals("<init>")) {	
-            		handleFieldsInitializationAtConstructor(stmt,state) ;
+            		            		
+            		if (EngineConfiguration.getInstance().allowCUTfieldschangeByReflection
+            				&& 
+            				state.getMethod().getDeclaringClassType().getFullyQualifiedName()
+            				.equals(EngineConfiguration.getInstance().targetClassName)) {
+            			// leave out CUT fields default initialization if the engine-config
+            			// wants to allow direct field updates to fields that were not explicitly
+            			// assigned by the constructor that MAZE executes
+            			System.out.println(">>> encountering constructor of CUT, skipping auto fields initialization") ;
+            		}
+            		else {
+            			handleFieldsInitializationAtConstructor(stmt,state) ;
+            		}		
             	}
             	// we don't have to do similar default initialization for locvars, because
             	// Java compiler rejects locvars without explicit initial values.

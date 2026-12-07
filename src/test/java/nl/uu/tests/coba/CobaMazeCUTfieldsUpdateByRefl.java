@@ -22,12 +22,13 @@ public class CobaMazeCUTfieldsUpdateByRefl {
 		String sp = " " ;
 
 		String argz =   "--classpath=" + cobabenchPath + "/target/classes"
-				      + sp + "--classname=" + CUT 
+				      + sp + "--class-name=" + CUT 
 				      + sp + "--output-path=" + cobabenchPath + "/src/test/java/"
 				      + sp + "-s=BFS"
-				      + sp + "--minimalistic-suite=true"
-				      + sp + "--allow-CUTfieldschange-by-reflection=true"
+				      + sp + "--minimization=true"
+				      + sp + "--allow-field-changes-by-reflection=true"
 				      + sp + "-b=60"				      
+				      + sp + "--export-jimple=log"
 				      + sp
 				      ;
 

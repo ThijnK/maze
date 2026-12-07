@@ -132,6 +132,14 @@ public class SymbolicState implements SearchTarget {
     private boolean exceptionThrown = false;
     /** Indicates whether the state's constraints were found to be unsatisfiable. */
     private boolean isInfeasible = false;
+    
+    /**
+     * If EngineConguration.allowCUTfieldschangeByReflection is set to true, this variable
+     * is used to remember which fields of the CUT instance was update by the constructor
+     * that was called by MAZE. In the above said configuration, other fields of CUT are
+     * left uninitialized; essentially allowing them to have symbolic values. 
+     */
+    private List<String> fieldsSetByCUTconstructor = null ;
 
     public SymbolicState(JavaSootMethod method, StmtGraph<?> cfg) {
         this.method = method;
@@ -180,6 +188,9 @@ public class SymbolicState implements SearchTarget {
         if (state.targetpath != null) {
         	targetpath = new TargetPath(state.targetpath) ;
         }
+        // deliberately using shallow copy for this field: (I don't expect its
+        // value to change during the runs from cloned state)
+        this.fieldsSetByCUTconstructor = state.fieldsSetByCUTconstructor ;
     }
 
     public boolean isCtorState() {
@@ -540,6 +551,14 @@ public class SymbolicState implements SearchTarget {
             engineConstraints.add(new SingleConstraint(this, ctx().mkDistinct(conRefs)));
         }
         return engineConstraints;
+    }
+    
+    public void setFieldsSetByCUTconstructor(List<String> fields) {
+    	this.fieldsSetByCUTconstructor = fields ;
+    }
+    
+    public List<String> getRememberedFieldsSetByCUTconstructor() {
+    	return this.fieldsSetByCUTconstructor ;
     }
 
     /**

@@ -29,6 +29,7 @@ import com.microsoft.z3.Model;
 import nl.uu.maze.analysis.JavaAnalyzer;
 import nl.uu.maze.execution.concrete.ConcreteExecutor;
 import nl.uu.maze.execution.symbolic.*;
+import nl.uu.maze.execution.symbolic.HeapObjects.HeapObject;
 import nl.uu.maze.generation.JUnitTestGenerator;
 import nl.uu.maze.instrument.*;
 import nl.uu.maze.search.SearchExecutionException;
@@ -517,9 +518,10 @@ public class DSEController {
         	//System.out.println("### test " + j) ; j++ ;
         	Optional<ArgMap> argMap = validator.evaluate(state);
             if (argMap.isPresent()) {
-            	//System.out.println("--- test " + k) ; k++ ;
+            	System.out.println("--- test " + k) ; k++ ;
+            	System.out.println(">>> DSE contr - genTestCase; state: " + state) ; 
             	//System.out.println(">>> " + state.getMethod().getName()) ;
-            	//System.out.println(">>> argMap: " + argMap) ;
+            	System.out.println(">>> argMap: " + argMap) ;
             	
             	InstructionHistory history = rerunToGetHistory(state.getMethod(), argMap.get()) ;
             	//InstructionHistory history = new InstructionHistory() ;
@@ -536,7 +538,7 @@ public class DSEController {
                 		}
                 	}
                 	*/  
-                	generator.addMethodTestCase(state.getMethod(), ctorSoot, argMap.get());           	
+                	generator.addMethodTestCase(state.getMethod(), ctorSoot, argMap.get(), state.getRememberedFieldsSetByCUTconstructor());           	
                 }
             }
         } catch (ReplayBudget.Exceeded e) {
@@ -642,6 +644,11 @@ public class DSEController {
                 if (current.isCtorState()) {
                     for (SymbolicState state : newStates) {
                         if (state.isFinalState()) {
+                        	System.out.println(">>> DSE controller; at the end of CUT constructor. State: " + state) ;
+                        	HeapObject CUT_instance = state.heap.get("obj0") ;
+                        	List<String> fieldsSet = CUT_instance.getFields().stream().map(f -> f.getKey()).toList() ;
+                        	state.setFieldsSetByCUTconstructor(fieldsSet) ;
+                        	System.out.println(">>> fields that were set: " + state.getRememberedFieldsSetByCUTconstructor()) ;
                             // If the state is an exception-throwing state, generate test case and stop
                             // exploring (i.e., don't go into the target method)
                             if (state.isExceptionThrown() || state.isInfeasible()) {
@@ -767,7 +774,7 @@ public class DSEController {
                         boolean hasNewCov = CoverageTracker.getInstance().registerCoveregeByTesting(finalState.get(), history);
                         if (hasNewCov || !EngineConfiguration.getInstance().minimalisticTestSuite) {
                             // The concrete executor has already populated argMap.
-                            generator.addMethodTestCase(method, ctorSoot, argMap);
+                            generator.addMethodTestCase(method, ctorSoot, argMap, finalState.get().getRememberedFieldsSetByCUTconstructor());
                         }
                     } catch (ReplayBudget.Exceeded e) {
                         recordReplayAbort(method, e);
