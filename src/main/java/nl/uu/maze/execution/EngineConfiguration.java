@@ -43,16 +43,17 @@ public class EngineConfiguration {
      * if the constructor does not set a field x, it will have its Java default value,
      * and MAZE will leave it like that. While the CUT may have setters, MAZE does
      * not currently use them (to limit multiplying paths that have to be explored).
+     * 
      * <p>This flag allows MAZE to set the value of CUT's fields through reflection.
-     * Note that this is done by setting the initial value of CUT's fields to symbolic
-     * variables, rather than setting them to the their default values. This may lead
-     * to a test being generated that is actually not a feasible scenario on the CUT's
-     * actual use.
+     * The mechanism to achieve this is by skipping the initialization of CUT fields
+     * to their default values. To MAZE internal engine this has the effect of those
+     * fields to be treated as if they are initialized with symbolic values. Also 
+     * note that since MAZE builds an object lazily, when the exploration of a path
+     * reaches its end and a test needs to be generated, only fields that actually
+     * have influence on the path will be created in MAZE symbolic state, and only
+     * those will need to be assigned concrete values for the test.
      * 
      * <p>Default: false.
-     * 
-     * NOTE: PENDING. Implementing this needs a quite deep change in the symbolic execution
-     * flow. Basically by suppressing the call to ctor of CUT.
      */
     public boolean allowCUTfieldschangeByReflection = false ;
     

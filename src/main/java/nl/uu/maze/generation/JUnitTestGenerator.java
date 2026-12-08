@@ -129,12 +129,9 @@ public class JUnitTestGenerator {
      * 
      * @param method The {@link JavaSootMethod} to generate a test case for
      * @param argMap {@link ArgMap} containing the arguments to pass to the
-     *               method invocation
-     *               
-     * @CUTFieldsSetByConstructors a list of fields that were set by CUT constructor that was used to
-     *               generate this test.              
+     *               method invocation             
      */
-    public void addMethodTestCase(JavaSootMethod method, JavaSootMethod ctor, ArgMap argMap, List<String> CUTFieldsSetByConstructors) {
+    public void addMethodTestCase(JavaSootMethod method, JavaSootMethod ctor, ArgMap argMap) {
     	if (classBuilder == null) {
             throw new IllegalStateException("Test class not initialized. Call initializeForClass() first.");
         }

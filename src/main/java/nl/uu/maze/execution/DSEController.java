@@ -538,7 +538,7 @@ public class DSEController {
                 		}
                 	}
                 	*/  
-                	generator.addMethodTestCase(state.getMethod(), ctorSoot, argMap.get(), state.getRememberedFieldsSetByCUTconstructor());           	
+                	generator.addMethodTestCase(state.getMethod(), ctorSoot, argMap.get());           	
                 }
             }
         } catch (ReplayBudget.Exceeded e) {
@@ -644,12 +644,7 @@ public class DSEController {
                 if (current.isCtorState()) {
                     for (SymbolicState state : newStates) {
                         if (state.isFinalState()) {
-                        	System.out.println(">>> DSE controller; at the end of CUT constructor. State: " + state) ;
-                        	HeapObject CUT_instance = state.heap.get("obj0") ;
-                        	List<String> fieldsSet = CUT_instance.getFields().stream().map(f -> f.getKey()).toList() ;
-                        	state.setFieldsSetByCUTconstructor(fieldsSet) ;
-                        	System.out.println(">>> fields that were set: " + state.getRememberedFieldsSetByCUTconstructor()) ;
-                            // If the state is an exception-throwing state, generate test case and stop
+                        	// If the state is an exception-throwing state, generate test case and stop
                             // exploring (i.e., don't go into the target method)
                             if (state.isExceptionThrown() || state.isInfeasible()) {
                                 if (concreteDriven) {
@@ -774,7 +769,7 @@ public class DSEController {
                         boolean hasNewCov = CoverageTracker.getInstance().registerCoveregeByTesting(finalState.get(), history);
                         if (hasNewCov || !EngineConfiguration.getInstance().minimalisticTestSuite) {
                             // The concrete executor has already populated argMap.
-                            generator.addMethodTestCase(method, ctorSoot, argMap, finalState.get().getRememberedFieldsSetByCUTconstructor());
+                            generator.addMethodTestCase(method, ctorSoot, argMap);
                         }
                     } catch (ReplayBudget.Exceeded e) {
                         recordReplayAbort(method, e);
