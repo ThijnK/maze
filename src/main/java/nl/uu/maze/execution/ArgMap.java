@@ -174,6 +174,16 @@ public class ArgMap {
     public Object toJava(String key, Class<?> type) {
     	return toJava(key, args.get(key), type);
     }
+    
+    /**
+     * As {@link #toJava(String, Class)}, but the key is an object-ref.
+     * @param key
+     * @param type
+     * @return
+     */
+    public Object toJava(ObjectRef key, Class<?> type) {
+    	return toJava(key.getVar(), key, type);
+    }
 
     /**
      * Convert an entry in the ArgMap to the correct Java type.

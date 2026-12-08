@@ -883,21 +883,15 @@ public class JUnitTestGenerator {
             	methodBuilder.addStatement("setField($L, \"$L\", $L)", var, entry.getKey(), null);
             }
             else if (field.getValue() instanceof ObjectRef ref) {
-            	// XXX need a special case when ref does not point to any object... so we can
-            	// set it to just null???
-            	if (! argMap.containsKey(ref.getVar())) {
-            		methodBuilder.addStatement("setField($L, \"$L\", $L)", var, entry.getKey(), null);
-            	}
-            	else {
-                // If the reference is to another object, build that object first
-                // Note: Arrays etc. will always be references, i.e., not directly defined
-                // inside the ObjectInstance
-                if (!builtObjects.contains(ref.getVar())) {
-                    buildFromReference(methodBuilder, argMap, builtObjects, ref, field.getType());
-                }
-                methodBuilder.addStatement("setField($L, \"$L\", $L)", var, entry.getKey(), ref.getVar());
-            	}
-            } else {
+                 // If the reference is to another object, build that object first
+                 // Note: Arrays etc. will always be references, i.e., not directly defined
+                 // inside the ObjectInstance
+                 if (!builtObjects.contains(ref.getVar())) {
+                      buildFromReference(methodBuilder, argMap, builtObjects, ref, field.getType());
+                 }
+                 methodBuilder.addStatement("setField($L, \"$L\", $L)", var, entry.getKey(), ref.getVar());
+            }
+            else {
             	methodBuilder.addStatement("setField($L, \"$L\", $L)", var, entry.getKey(),
                         JavaLiteralFormatter.valueToString(entry.getValue().getValue()));
             }

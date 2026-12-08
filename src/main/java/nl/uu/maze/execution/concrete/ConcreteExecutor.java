@@ -52,7 +52,7 @@ public class ConcreteExecutor {
                     	// in the symbolic heap, convert the heap-object to a Java object
                     	Object fieldValue = field.getValue().getValue() ;
                     	if (fieldValue instanceof ObjectRef) {
-                    		fieldValue = argMap.toJava(((ObjectRef) fieldValue).getVar(), javafield.getType()) ;
+                    		fieldValue = argMap.toJava((ObjectRef) fieldValue, javafield.getType()) ;
                     	}
                     	// override the field-value of the previously produced instance-object:
                     	javafield.set(instance,fieldValue);
