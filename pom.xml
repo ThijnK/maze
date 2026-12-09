@@ -111,6 +111,9 @@
                             <addDefaultImplementationEntries>true</addDefaultImplementationEntries>
                         </manifest>
                     </archive>
+                    <excludes>
+                       <exclude>**/maze/benchmarks/**</exclude>
+                    </excludes>
                 </configuration>
             </plugin>
 
