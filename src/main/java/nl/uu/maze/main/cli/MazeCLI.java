@@ -139,16 +139,30 @@ public class MazeCLI implements Callable<Integer> {
             defaultValue = "false", arity = "0..1", fallbackValue = "true", paramLabel = "<true|false>")
     private boolean verification;
 
-    @Option(names = "--max-violations", description = "Stop verification after this many violations, or unlimited (default: ${DEFAULT-VALUE})",
+    @Option(names = "--max-violations", description = "Stop verification after this many violations, or unlimited (default: ${DEFAULT-VALUE}). Only relevant if the verification-mode is on.",
             defaultValue = "1", converter = ViolationLimitConverter.class, paramLabel = "<count|unlimited>")
     private int maxViolations;
 
+    @Option(names = { "--error-type-to-find" }, description = 
+    		             "The error type to find in the verification-mode. Only relevant if the mode is on. If AssertionError, only assert violation is searched."
+    		           + " If UnexpectedException, only uncaught exception which is NOT assert violation, is searched."
+    		           + " (default: ${DEFAULT-VALUE})", 
+    		           defaultValue = "any", 
+    		           paramLabel = "<string>", 
+    		           converter = PackageNameConverter.class)
+    private String errorTypeToFind ;
+    
     @Option(names = { "--do-not-close-z3-context" }, description = "When true, will not close internal z3 context. ONLY USED FOR TESTING MAZE. (default: ${DEFAULT-VALUE})", defaultValue = "false", arity = "0..1", fallbackValue = "true", paramLabel = "<true|false>")
     private boolean leaveZ3ContextOpen ;
     
     @Option(names = { "--check-division-by-zero" }, description = "Search for division and remainder by zero. (default: ${DEFAULT-VALUE})", defaultValue = "false", arity = "0..1", fallbackValue = "true", paramLabel = "<true|false>")
     private boolean enableDivisionByZeroChecking ;
     
+    @Option(names = { "--skip-IO-writes" }, description = "When true, MAZE skip selected IO write functions when it has to symbolically execute them (default: ${DEFAULT-VALUE})",
+    		          defaultValue = "true", 
+    		          paramLabel = "<true|false>")
+    private boolean skipIOWriteMethods ;
+       
     @Option(names = { "--max-array-size" }, description = "Maximum array size. (default: ${DEFAULT-VALUE})", defaultValue = "20", paramLabel = "<int>")
     private int max_array_size ;
     
@@ -192,6 +206,7 @@ public class MazeCLI implements Callable<Integer> {
             
             // first copy options that need to be inspected during DSE runs to a dedicated configuration
             // info (acting like global vars).
+            EngineConfiguration.getInstance().targetClassName = this.className ;
             EngineConfiguration.getInstance().randomSeedingInConcreteDriven = this.useRandomSeeding ;
             EngineConfiguration.getInstance().globalRandomSeed = seed;
             EngineConfiguration.getInstance().constrainFPNumberParametersToNormalNumbers = this.constrainFPNumberParametersToNormalNumbers ;
@@ -202,9 +217,12 @@ public class MazeCLI implements Callable<Integer> {
             if (verificationLimit != 0) {
             	// if verification mode is on, propagateUnexpectedExceptions is also set to true:
             	EngineConfiguration.getInstance().propagateUnexpectedExceptions = true ;
+                if (! this.errorTypeToFind.equals("any"))
+                	EngineConfiguration.getInstance().errorTypeToFind = this.errorTypeToFind ;
             }
             EngineConfiguration.getInstance().allowCUTfieldschangeByReflection = this.allowCUTfieldschangeByReflection ;
             EngineConfiguration.getInstance().enableDivisionByZeroChecking = this.enableDivisionByZeroChecking ;
+            EngineConfiguration.getInstance().skipIOWriteMethods = this.skipIOWriteMethods ;
             EngineConfiguration.getInstance().minimalisticTestSuite = this.minimalisticTestSuite ;
             EngineConfiguration.getInstance().max_array_size = this.max_array_size ;
             EngineConfiguration.getInstance().pathLengthCoverage = this.pathLengthCoverage ;

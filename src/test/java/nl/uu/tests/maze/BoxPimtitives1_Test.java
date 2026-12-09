@@ -62,6 +62,7 @@ public class BoxPimtitives1_Test {
 				      + sp + "--constrain-fp-params-to-normal-numbers=true"
 				      + sp
 				      ;
+		
 	    int exitCode = new CommandLine(new MazeCLI()).execute(argz.split(" ") );
 	    
 	    assertTrue(interceptor.anyMatch(msg -> msg.contains("#generated") && msg.contains("11"))) ;

@@ -27,6 +27,7 @@ public class CobaMazeVerificationMode {
 				      + sp + "--output-path=" + cobabenchPath + "/src/test/java/"
 				      + sp + "-s=BFS"
 				      + sp + "--verification=true"
+				      + sp + "--error-type-to-find=AssertionError"
 				      + sp + "--minimization=true"
 				      + sp + "-b=60"				      
 				      + sp

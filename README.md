@@ -184,7 +184,8 @@ MAZE treats an exception as **expected** when the method declares it, or when it
 
 ### Check a property
 
-If your goal is to check intended behavior rather than preserve existing behavior, express the property as a Java assertion. Verification mode searches for inputs that violate it and generates counterexample tests.
+If your goal is to check if a class satisfies some intended behavior or property rather to generate a test suite for the class, express the property as a Java assertion. Then use the verification mode. In this mode, MAZE
+searches for inputs that violate the property and generates counterexample tests.
 
 For example, save this as `MyPackage/EX0_Check.java` to claim that `isSorted()` always returns less than `a.length - 1` for non-null arrays:
 
@@ -434,11 +435,17 @@ For MAZE's design and formal semantics, see [Kroon, T., *Evaluating Search Strat
 
 ### Benchmarking framework
 
-The [MAZE fork of JUGE](https://github.com/ThijnK/JUGE) measures generation time, coverage, and mutation kill rate, and supports comparison with other test-generation tools. It is based on the [JUGE framework](https://github.com/JUnitContest/JUGE) used for the SBFT tool competitions. Setup and experiment instructions live in that repository.
+Two accompanying benchmarking frameworks for MAZE are provided
+to measure performance (e.g. time to generate tests, code coverage, error detection).
+
+#### BM Framework-1: Unit Testing Generation
+
+The benchmarking framework is provided [here](https://github.com/ThijnK/JUGE) to measure performance (e.g. time to generate tests, code coverage, and mutation kill rate). The framework can be used to study the performance of MAZE search strategies, also to compare them to other testing tools. Developers implementing new search strategies may want to use this framework. The framework is a fork of the [JUGE](https://github.com/JUnitContest/JUGE) benchmarking framework, which is designed for evaluating Java unit-test generation tools for the SBFT tool competitions. The fork is specifically set up to benchmark MAZE.
+Further instructions and details on the benchmarking process can be found [there](https://github.com/ThijnK/JUGE).
 
 The [companion JUGE integration](https://github.com/ThijnK/JUGE/blob/master/docs/MAZE.md) accepts named experiments using a separate MAZE Linux package, external JARs, and the same search configuration documented here. It runs built-in and external strategies or heuristics through generation, coverage, mutation analysis, and aggregation in both modes. Failed or stale runs are excluded from scoring. Use the current JUGE fork; historical adapters do not support this workflow.
 
-### Benchmark subjects and generated tests
+##### Benchmark subjects and generated tests
 
 The original benchmark set contains 20 classes under test, covering recursion, loops, data structures, numeric operations, and other execution patterns. JUGE packages the subjects as a JAR and permits additional subjects. Their source files in [the benchmarks package](src/main/java/nl/uu/maze/benchmarks/) explain their design:
 
@@ -464,6 +471,10 @@ The original benchmark set contains 20 classes under test, covering recursion, l
 - [`StringUtils`](src/main/java/nl/uu/maze/benchmarks/StringUtils.java): Class that provides various utility methods for strings, such as reversing a string, checking for palindromes, and finding really specific substrings (e.g., alternating digits and letters).
 
 [Sample generated tests](src/test/java/nl/uu/tests/maze/generated/benchmarks/) for these subjects were produced using BFS with a 30-second budget. The reported results for that sample are 90% instruction coverage and 85% branch coverage; these are results for that benchmark set, not a coverage guarantee for arbitrary programs.
+
+#### BM Framework-2: Verification
+
+The benchmarking framework is provided [here](https://github.com/wooshrow/java-svcomp-t). It evaluates MAZE against verification tasks from the SV-COMP (International Competition on Software Verification) dataset.
 
 ## License
 

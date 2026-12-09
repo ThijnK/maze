@@ -29,6 +29,7 @@ import com.microsoft.z3.Model;
 import nl.uu.maze.analysis.JavaAnalyzer;
 import nl.uu.maze.execution.concrete.ConcreteExecutor;
 import nl.uu.maze.execution.symbolic.*;
+import nl.uu.maze.execution.symbolic.HeapObjects.HeapObject;
 import nl.uu.maze.generation.JUnitTestGenerator;
 import nl.uu.maze.instrument.*;
 import nl.uu.maze.search.SearchExecutionException;
@@ -518,6 +519,7 @@ public class DSEController {
         	Optional<ArgMap> argMap = validator.evaluate(state);
             if (argMap.isPresent()) {
             	//System.out.println("--- test " + k) ; k++ ;
+            	//System.out.println(">>> DSE contr - genTestCase; state: " + state) ; 
             	//System.out.println(">>> " + state.getMethod().getName()) ;
             	//System.out.println(">>> argMap: " + argMap) ;
             	
@@ -642,7 +644,7 @@ public class DSEController {
                 if (current.isCtorState()) {
                     for (SymbolicState state : newStates) {
                         if (state.isFinalState()) {
-                            // If the state is an exception-throwing state, generate test case and stop
+                        	// If the state is an exception-throwing state, generate test case and stop
                             // exploring (i.e., don't go into the target method)
                             if (state.isExceptionThrown() || state.isInfeasible()) {
                                 if (concreteDriven) {

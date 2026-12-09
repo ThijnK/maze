@@ -1,6 +1,7 @@
 package nl.uu.maze.execution.concrete;
 
 import java.lang.reflect.Constructor;
+import java.lang.reflect.Field;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
@@ -9,6 +10,10 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import nl.uu.maze.execution.ArgMap;
+import nl.uu.maze.execution.ArgMap.ObjectInstance;
+import nl.uu.maze.execution.ArgMap.ObjectRef;
+import nl.uu.maze.execution.EngineConfiguration;
+import nl.uu.maze.util.ObjectUtils;
 import nl.uu.maze.execution.MethodType;
 
 public class ConcreteExecutor {
@@ -36,6 +41,26 @@ public class ConcreteExecutor {
                 return result;
             }
             instance = result.retval();
+            if (EngineConfiguration.getInstance().allowCUTfieldschangeByReflection) {
+            	ObjectInstance o = (ObjectInstance) argMap.get("obj0") ;
+                for (var field : o.getFields().entrySet()) {
+                	try {
+                    	Field javafield = ObjectUtils.findField(instance.getClass(), field.getKey());
+                    	javafield.setAccessible(true);  
+                    	// get the field's value from the argMap; if it is a reference to a heap-object
+                    	// in the symbolic heap, convert the heap-object to a Java object
+                    	Object fieldValue = field.getValue().getValue() ;
+                    	if (fieldValue instanceof ObjectRef) {
+                    		fieldValue = argMap.toJava((ObjectRef) fieldValue, javafield.getType()) ;
+                    	}
+                    	// override the field-value of the previously produced instance-object:
+                    	javafield.set(instance,fieldValue);
+                	}
+                	catch(Exception fx) { 
+                		logger.error("Failed to override the value of field " + field.getKey() + " of CUT instance.");
+                	}
+                }
+            } 
         }
         return execute(instance, method, argMap);
     }

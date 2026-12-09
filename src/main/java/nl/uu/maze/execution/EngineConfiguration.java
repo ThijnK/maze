@@ -15,6 +15,13 @@ public class EngineConfiguration {
 
 	
 	/**
+	 * The name of the target class. It normally the class under test (CUT), but 
+	 * if the verification-mode is on, then it is the name of the target 
+	 * class containing check-methods.
+	 */
+	public String targetClassName ;
+	
+	/**
 	 * If true, the symbolic solver will add a constraint to every method
 	 * parameter x of floating-number type, that it should be a normal number
 	 * (so, not infinity nor NaN).
@@ -36,11 +43,15 @@ public class EngineConfiguration {
      * if the constructor does not set a field x, it will have its Java default value,
      * and MAZE will leave it like that. While the CUT may have setters, MAZE does
      * not currently use them (to limit multiplying paths that have to be explored).
+     * 
      * <p>This flag allows MAZE to set the value of CUT's fields through reflection.
-     * Note that this is done by setting the initial value of CUT's fields to symbolic
-     * variables, rather than setting them to the their default values. This may lead
-     * to a test being generated that is actually not a feasible scenario on the CUT's
-     * actual use.
+     * The mechanism to achieve this is by skipping the initialization of CUT fields
+     * to their default values. To MAZE internal engine this has the effect of those
+     * fields to be treated as if they are initialized with symbolic values. Also 
+     * note that since MAZE builds an object lazily, when the exploration of a path
+     * reaches its end and a test needs to be generated, only fields that actually
+     * have influence on the path will be created in MAZE symbolic state, and only
+     * those will need to be assigned concrete values for the test.
      * 
      * <p>Default: false.
      */
@@ -72,6 +83,20 @@ public class EngineConfiguration {
     public int verificationMode = 0 ;
     
     /**
+     * If verificationMode is turned on, this specifies the specific error-type to find.
+     * Currently two types are supported: "AssertionError" and "UnexpectedException".
+     * If AssertionError is given, then only AssertionError exception will be considered
+     * as a violation. If UnexpectedException is given then only uncaught exception,
+     * which is NOT AssertionError will be counted as violation.
+     * 
+     * <p>If this option is left unspecified (null), then any type of uncaught exception,
+     * including AssertionError, counts as a violation.
+     * 
+     * <p>default: null.
+     */
+    public String errorTypeToFind = null ;
+    
+    /**
      * When true, MAZE will actively check expressions of the form x/y and x%y, whether a
      * division or remainder by zero error is possible. 
      * 
@@ -84,6 +109,17 @@ public class EngineConfiguration {
      * <p>Default: false.
      */
     public boolean enableDivisionByZeroChecking = false ;
+    
+    /**
+     * If true, I/O methods that write to the environment will not be executed
+     * during symbolic execution. Instead it is modeled by a skip (no change in
+     * the current sym-state). Only I/O methods whose model are present in MAZE
+     * will be skipped like this. Check the package maze.model to see which models
+     * are present there.
+     * 
+     * <p>Default: true.
+     */
+    public boolean skipIOWriteMethods = true ;
     
     /**
      * When true, MAZE will generate random values for parameters of the constructor

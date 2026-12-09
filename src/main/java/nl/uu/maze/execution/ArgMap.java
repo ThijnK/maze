@@ -174,6 +174,16 @@ public class ArgMap {
     public Object toJava(String key, Class<?> type) {
     	return toJava(key, args.get(key), type);
     }
+    
+    /**
+     * As {@link #toJava(String, Class)}, but the key is an object-ref.
+     * @param key
+     * @param type
+     * @return
+     */
+    public Object toJava(ObjectRef key, Class<?> type) {
+    	return toJava(key.getVar(), key, type);
+    }
 
     /**
      * Convert an entry in the ArgMap to the correct Java type.
@@ -189,6 +199,7 @@ public class ArgMap {
     	//else {
     	//   	System.out.println(">>> toJava " + key + ", v=" + value + ":" + value.getClass().getSimpleName() + ", ty=" + type.getSimpleName()) ;   		
     	//}
+    	
         // If already defined from resolving a reference, return that
         if (converted.containsKey(key) && !key.equals("temp")) {
             return converted.get(key);
@@ -451,7 +462,9 @@ public class ArgMap {
         	String s = "" + type + "-> " ;
         	for (var x : fields.entrySet()) {
         		var v = x.getValue().getValue() ;
-        		s += x.getKey() + ":" + v + "/" + v.getClass().getSimpleName() ;
+        		s += x.getKey() + ":" + v ;
+        		if (v != null) 
+        			s += "/" + v.getClass().getSimpleName() ;
         		s += ", " ;
         	}
         	return s ;
