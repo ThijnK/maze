@@ -518,10 +518,10 @@ public class DSEController {
         	//System.out.println("### test " + j) ; j++ ;
         	Optional<ArgMap> argMap = validator.evaluate(state);
             if (argMap.isPresent()) {
-            	System.out.println("--- test " + k) ; k++ ;
-            	System.out.println(">>> DSE contr - genTestCase; state: " + state) ; 
+            	//System.out.println("--- test " + k) ; k++ ;
+            	//System.out.println(">>> DSE contr - genTestCase; state: " + state) ; 
             	//System.out.println(">>> " + state.getMethod().getName()) ;
-            	System.out.println(">>> argMap: " + argMap) ;
+            	//System.out.println(">>> argMap: " + argMap) ;
             	
             	InstructionHistory history = rerunToGetHistory(state.getMethod(), argMap.get()) ;
             	//InstructionHistory history = new InstructionHistory() ;

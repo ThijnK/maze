@@ -460,7 +460,6 @@ public class SymbolicExecutor {
             			// leave out CUT fields default initialization if the engine-config
             			// wants to allow direct field updates to fields that were not explicitly
             			// assigned by the constructor that MAZE executes
-            			System.out.println(">>> encountering constructor of CUT, skipping auto fields initialization") ;
             		}
             		else {
             			handleFieldsInitializationAtConstructor(stmt,state) ;

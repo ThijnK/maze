@@ -168,9 +168,7 @@ public class JUnitTestGenerator {
                 // we'll use this instead. The args will be recomputed gain, but the results
                 // should be deterministic -->
                 result = executor.execute(_ctor, _method, argMap) ;
-                System.out.println(">>> JunitTestGen: " + _method.getName() + ", argmap: " + argMap + ", retval: " + result.retval())  ;
-                
-                
+                //System.out.println(">>> JunitTestGen: " + _method.getName() + ", argmap: " + argMap + ", retval: " + result.retval())  ;
             }
         } catch (Exception e) {
             logger.warn("Failed to execute test case for {}", method.getName());
@@ -874,7 +872,6 @@ public class JUnitTestGenerator {
         	addSetFieldMethod();
 
             ObjectField field = entry.getValue();
-            System.out.println("===== addFieldDefs; field " + var + "." + entry.getKey() + ":" + field.getValue()) ;
             // WP: adding a case the the field-value is just null:
             if (field.getValue() == null) { 
             	methodBuilder.addStatement("setField($L, \"$L\", $L)", var, entry.getKey(), null);

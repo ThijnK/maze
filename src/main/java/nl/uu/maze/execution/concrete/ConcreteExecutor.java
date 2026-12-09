@@ -42,8 +42,7 @@ public class ConcreteExecutor {
             }
             instance = result.retval();
             if (EngineConfiguration.getInstance().allowCUTfieldschangeByReflection) {
-            	System.out.println("### ConcreteExecutor.execute instance=" + instance) ;
-                ObjectInstance o = (ObjectInstance) argMap.get("obj0") ;
+            	ObjectInstance o = (ObjectInstance) argMap.get("obj0") ;
                 for (var field : o.getFields().entrySet()) {
                 	try {
                     	Field javafield = ObjectUtils.findField(instance.getClass(), field.getKey());
@@ -56,14 +55,11 @@ public class ConcreteExecutor {
                     	}
                     	// override the field-value of the previously produced instance-object:
                     	javafield.set(instance,fieldValue);
-                    	System.out.println("### setting field " + field.getKey() + " to " + fieldValue) ;
                 	}
                 	catch(Exception fx) { 
                 		logger.error("Failed to override the value of field " + field.getKey() + " of CUT instance.");
                 	}
                 }
-            	System.out.println("### adjusted instance=" + instance) ;
-
             } 
         }
         return execute(instance, method, argMap);

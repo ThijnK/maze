@@ -28,7 +28,7 @@ public class CobaMazeCUTfieldsUpdateByRefl {
 				      + sp + "--minimization=true"
 				      + sp + "--allow-field-changes-by-reflection=true"
 				      + sp + "-b=60"				      
-				      + sp + "--export-jimple=log"
+				      //+ sp + "--export-jimple=log"
 				      + sp
 				      ;
 

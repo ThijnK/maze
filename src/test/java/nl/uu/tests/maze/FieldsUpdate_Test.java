@@ -4,6 +4,7 @@ import nl.uu.maze.analysis.JavaAnalyzer;
 import nl.uu.maze.execution.DSEController;
 import nl.uu.maze.main.cli.MazeCLI;
 import nl.uu.tests.maze.CUTs.CUT_FieldUpdates;
+import nl.uu.tests.maze.CUTs.CUT_FieldUpdatesRecursive;
 import picocli.CommandLine;
 
 import static org.junit.Assert.assertEquals;
@@ -25,11 +26,12 @@ import ch.qos.logback.classic.Logger;
  * to set the fields of CUT by using Reflection. Only those fields that were
  * not set of the chosen construction will be set.
  */
-public class CUTfieldsUpdate_Test {
+public class FieldsUpdate_Test {
 	
 	String binClassesDir = "./target/test-classes" ;
 	String outputDir = "./tmp" ;	
-	Class CUT     = CUT_FieldUpdates.class ;
+	Class CUT  = CUT_FieldUpdates.class ;
+	Class CUT2 = CUT_FieldUpdatesRecursive.class ;
 	
 	String sp = " " ;
 	
@@ -53,7 +55,7 @@ public class CUTfieldsUpdate_Test {
 	}
 	
 	@Test
-	void test0() throws IOException {
+	void test_fieldsUpdates_enabled() throws IOException {
 		
 		String argz =   "--classpath=" + binClassesDir 
 				      + sp + "--class-name=" + CUT.getName() 
@@ -105,7 +107,7 @@ public class CUTfieldsUpdate_Test {
     }
 	
 	@Test
-	void test1() throws IOException {
+	void test_fieldUpdates_disabled() throws IOException {
 		
 		String argz =   "--classpath=" + binClassesDir 
 				      + sp + "--class-name=" + CUT.getName() 
@@ -145,5 +147,44 @@ public class CUTfieldsUpdate_Test {
 	    		&& z.contains(" setField(carg1, \"a\", -1)"))) ;
 
     }
+	
+	@Test
+	void test_fieldsUpdates_enabled_on_recursiveField() throws IOException {
+		
+		String argz =   "--classpath=" + binClassesDir 
+				      + sp + "--class-name=" + CUT2.getName() 
+				      + sp + "--output-path=" + outputDir
+				      + sp + "-s=BFS"
+				      + sp + "--minimization=true"
+				      + sp + "--do-not-close-z3-context=true" 
+				      + sp + "--allow-field-changes-by-reflection=true"
+				      + sp + "-b=60"				      
+				      + sp
+				      ;
+
+		int exitCode = new CommandLine(new MazeCLI()).execute(argz.split(" "));
+		
+		assertTrue(interceptor.anyMatch(msg -> msg.contains("#generated") && msg.contains(": 4"))) ;
+	    
+	    var outputFile = new TxtFileContent(Path.of(outputDir, CUT2.getSimpleName() + "Test.java")) ;
+	    
+	    assertEquals(3, outputFile.countMatchingLines(z -> ! Preds.isCommentLine(z) 
+	    		&& z.contains("expected = 1;"))) ;
+	    
+	    assertEquals(1, outputFile.countMatchingLines(z -> ! Preds.isCommentLine(z) 
+	    		&& z.contains(" setField(cut, \"next\", null)"))) ;
+	   
+	    assertEquals(2, outputFile.countMatchingLines(z -> ! Preds.isCommentLine(z) 
+	    		&& z.contains(" setField(cut, \"next\", obj1)"))) ;
+
+	    assertEquals(1, outputFile.countMatchingLines(z -> ! Preds.isCommentLine(z) 
+	    		&& z.contains(" setField(obj1, \"val\", 1)"))) ;
+	    
+	    assertEquals(1, outputFile.countMatchingLines(z -> ! Preds.isCommentLine(z) 
+	    		&& z.contains(" setField(obj1, \"val\", 2)"))) ;
+	    
+
+    }
+
 
 }
