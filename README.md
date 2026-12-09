@@ -184,7 +184,8 @@ MAZE treats an exception as **expected** when the method declares it, or when it
 
 ### Check a property
 
-If your goal is to check intended behavior rather than preserve existing behavior, express the property as a Java assertion. Verification mode searches for inputs that violate it and generates counterexample tests.
+If your goal is to check if a class satisfies some intended behavior or property rather to generate a test suite for the class, express the property as a Java assertion. Then use the verification mode. In this mode, MAZE
+searches for inputs that violate the property and generates counterexample tests.
 
 For example, save this as `MyPackage/EX0_Check.java` to claim that `isSorted()` always returns less than `a.length - 1` for non-null arrays:
 
@@ -473,7 +474,7 @@ The original benchmark set contains 20 classes under test, covering recursion, l
 
 #### BM Framework-2: Verification
 
-The benchmarking framework is provided [here](https://github.com/wooshrow/java-svcomp-t). It evaluates MAZE against verification tasks from the SV-COMP (International Competition on Software Verification) dataset. 
+The benchmarking framework is provided [here](https://github.com/wooshrow/java-svcomp-t). It evaluates MAZE against verification tasks from the SV-COMP (International Competition on Software Verification) dataset.
 
 ## License
 
